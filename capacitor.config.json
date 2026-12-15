@@ -1,0 +1,8 @@
+{
+  "appId": "com.shifttrack.app",
+  "appName": "ShiftTrack",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0F172A"
+  }
+}
