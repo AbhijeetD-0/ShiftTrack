@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>ShiftTrack — Attendance, Salary Audit & Pay-Slip</title>
+  <style>
+    /* ==================== CSS VARIABLES & RESET ==================== */
+    :root {
+      --bg-navy: #0F172A;
+      --bg-card: #1E293B;
+      --bg-card-alt: #263449;
+      --border-slate: #334155;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --orange: #F97316;
+      --orange-hover: #EA580C;
+      --green: #10B981;
+      --blue: #3B82F6;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --teal: #14B8A6;
+      --purple: #8B5CF6;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #090E1A;
+      color: var(--text-white);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* ==================== APP SHELL ==================== */
+    #app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-navy);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==================== STICKY TOP HEADER ==================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-slate);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .month-picker {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .month-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-white);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .month-btn:active { background: var(--border-slate); }
+
+    .month-label {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 72px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .lang-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      color: var(--orange);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .lang-btn:active { transform: scale(0.95); }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .main-content {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-view { display: none; flex-direction: column; gap: 14px; }
+    .tab-view.active { display: flex; }
+
+    /* ==================== CARDS & KPIs ==================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .title-accent {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .accent-bar {
+      width: 4px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--orange);
+      display: inline-block;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .kpi-card.highlight {
+      background: linear-gradient(135deg, #1E293B 0%, #2B1D14 100%);
+      border-color: rgba(249, 115, 22, 0.45);
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text-white);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* ==================== FORM CONTROLS ==================== */
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--bg-navy);
+      border: 1px solid var(--border-slate);
+      color: var(--text-white);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input-field:focus { border-color: var(--orange); }
+    .input-field[readonly] { opacity: 0.75; cursor: not-allowed; }
+
+    .date-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill-btn {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-slate);
+      color: var(--text-white);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active { background: var(--border-slate); }
+
+    /* ==================== SHIFT BUTTONS ==================== */
+    .shift-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .shift-btn {
+      background: var(--bg-navy);
+      border: 2px solid var(--border-slate);
+      color: var(--text-white);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+
+    .shift-btn:active { transform: scale(0.97); }
+    .shift-btn-title { font-size: 13px; font-weight: 800; }
+    .shift-btn-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+
+    .shift-btn.active .shift-btn-sub { color: rgba(255, 255, 255, 0.88); }
+    .shift-btn.active[data-shift="day"] { background: #059669; border-color: #34D399; }
+    .shift-btn.active[data-shift="night"] { background: #2563EB; border-color: #60A5FA; }
+    .shift-btn.active[data-shift="off"] { background: #D97706; border-color: #FBBF24; }
+    .shift-btn.active[data-shift="absent"] { background: #DC2626; border-color: #F87171; }
+    .shift-btn.active[data-shift="holiday1"] { background: #0D9488; border-color: #2DD4BF; }
+    .shift-btn.active[data-shift="holiday2"] { background: #7C3AED; border-color: #A78BFA; }
+
+    /* ==================== TOGGLE SWITCH ==================== */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-navy);
+      border: 1px solid var(--border-slate);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #475569;
+      transition: 0.2s;
+      border-radius: 26px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider { background-color: var(--green); }
+    .switch input:checked + .slider:before { transform: translateX(22px); }
+
+    /* ==================== MEAL PILLS ==================== */
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-navy);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-slate);
+      margin-bottom: 14px;
+    }
+
+    .meal-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .meal-btn.active {
+      background: var(--orange);
+      color: var(--text-white);
+    }
+
+    /* ==================== BUTTONS ==================== */
+    .btn-primary {
+      width: 100%;
+      background: var(--orange);
+      color: var(--text-white);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+    }
+
+    .btn-primary:active { transform: scale(0.98); background: var(--orange-hover); }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--bg-card-alt);
+      color: var(--text-white);
+      border: 1px solid var(--border-slate);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:active { background: var(--border-slate); }
+
+    .btn-green { background: #059669; border-color: #10B981; }
+    .btn-red { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5; }
+
+    /* ==================== HISTORY CALENDAR & LIST ==================== */
+    .sub-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-slate);
+    }
+
+    .sub-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-toggle button.active {
+      background: var(--orange);
+      color: var(--text-white);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid var(--border-slate);
+      background: var(--bg-navy);
+      color: var(--text-white);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .cal-day.today { box-shadow: 0 0 0 2px var(--orange); }
+    .cal-day.s-day { background: #059669; border-color: #10B981; }
+    .cal-day.s-night { background: #2563EB; border-color: #3B82F6; }
+    .cal-day.s-off { background: #D97706; border-color: #F59E0B; }
+    .cal-day.s-absent { background: #DC2626; border-color: #EF4444; }
+    .cal-day.s-holiday1 { background: #0D9488; border-color: #14B8A6; }
+    .cal-day.s-holiday2 { background: #7C3AED; border-color: #8B5CF6; }
+
+    .no-scan-dot {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #EF4444;
+      border: 1px solid #FFF;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-slate);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+
+    .list-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      color: #FFF;
+    }
+
+    .small-btn {
+      background: var(--bg-navy);
+      border: 1px solid var(--border-slate);
+      color: var(--text-white);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* ==================== AUDIT TABLE ==================== */
+    .audit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 13px;
+      border-bottom: 1px dashed rgba(51, 65, 85, 0.7);
+    }
+
+    .audit-row:last-child { border-bottom: none; }
+    .audit-row.total {
+      font-size: 15px;
+      font-weight: 800;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-slate);
+      border-bottom: none;
+    }
+
+    .status-pill {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .status-pill.ok { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--green); color: #6EE7B7; }
+    .status-pill.short { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: #FCA5A5; }
+    .status-pill.extra { display: block; background: rgba(59, 130, 246, 0.15); border: 1px solid var(--blue); color: #93C5FD; }
+
+    /* ==================== BOTTOM NAV ==================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(15, 23, 42, 0.98);
+      border-top: 1px solid var(--border-slate);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 0;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active { color: var(--orange); }
+
+    /* ==================== TOAST & CONFIRM MODAL ==================== */
+    #toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: #0F172A;
+      border: 1px solid var(--orange);
+      color: #FFF;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .confirm-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    /* ==================== OFFICIAL PAY-SLIP MODAL ==================== */
+    #payslip-modal {
+      align-items: flex-start;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .payslip-wrapper {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .payslip-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    /* Crisp White-Paper Official Pay-Slip */
+    #payslip-paper {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+      font-size: 12px;
+    }
+
+    .ps-header {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 16px;
+      border-bottom: 4px solid #F97316;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ps-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .ps-section-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #64748B;
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .ps-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 11px;
+    }
+
+    .ps-info-label { color: #64748B; font-size: 10px; font-weight: 600; }
+    .ps-info-val { color: #0F172A; font-weight: 700; }
+
+    .ps-att-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .ps-att-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 6px 4px;
+    }
+
+    .ps-att-num { font-size: 14px; font-weight: 800; color: #0F172A; }
+    .ps-att-lbl { font-size: 9px; font-weight: 600; color: #64748B; }
+
+    .ps-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .ps-table td { padding: 6px 4px; border-bottom: 1px solid #F1F5F9; }
+    .ps-table td:last-child { text-align: right; font-weight: 700; }
+    .ps-table tr.ps-sub-head td {
+      background: #F8FAFC;
+      font-weight: 800;
+      color: #334155;
+      font-size: 10px;
+      text-transform: uppercase;
+      padding: 5px 6px;
+    }
+    .ps-table tr.ps-highlight-navy td {
+      background: #0F172A;
+      color: #FFFFFF;
+      font-weight: 800;
+      padding: 8px 8px;
+      font-size: 12.5px;
+    }
+    .ps-table tr.ps-highlight-orange td {
+      background: #FFF7ED;
+      color: #C2410C;
+      border-top: 1px solid #FDBA74;
+      border-bottom: 1px solid #FDBA74;
+      font-weight: 800;
+      padding: 8px 8px;
+      font-size: 12.5px;
+    }
+
+    .ps-verify-strip {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ps-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding-bottom: 20px;
+    }
+
+    /* ==================== PRINT STYLES (PDF) ==================== */
+    @media print {
+      body { background: #FFFFFF !important; }
+      #app-shell, #toast, #confirm-modal, .payslip-toolbar, .ps-actions {
+        display: none !important;
+      }
+      #payslip-modal {
+        position: static !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      .payslip-wrapper { max-width: 100% !important; }
+      #payslip-paper {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-shell">
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ShiftTrack</div>
+          <div class="brand-sub" data-i18n="subtitle">Salary & Shift Audit</div>
+        </div>
+      </div>
+
+      <div class="month-picker">
+        <button id="btn-prev-month" class="month-btn" aria-label="Previous Month">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span id="month-label" class="month-label">Dec 2026</span>
+        <button id="btn-next-month" class="month-btn" aria-label="Next Month">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <button id="btn-lang" class="lang-btn">हिंदी</button>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content">
+
+      <!-- ==================== TAB 1: LOG (HOME) ==================== -->
+      <section id="tab-log" class="tab-view active">
+        <!-- 4 Live KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span data-i18n="kpiPaid">Paid Days</span><span class="dot" style="background:var(--green)"></span></div>
+            <div id="kpi-paid-val" class="kpi-val">0</div>
+            <div id="kpi-paid-sub" class="kpi-sub">Day: 0 | Night: 0</div>
+          </div>
+          <div class="kpi-card highlight">
+            <div class="kpi-label"><span data-i18n="kpiInHand">In-Hand Earned</span><span class="dot" style="background:var(--orange)"></span></div>
+            <div id="kpi-inhand-val" class="kpi-val">₹0</div>
+            <div id="kpi-inhand-sub" class="kpi-sub" style="color:#FDBA74">₹563 / day</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span data-i18n="kpiCanteen">Canteen Spent</span><span class="dot" style="background:var(--amber)"></span></div>
+            <div id="kpi-canteen-val" class="kpi-val">₹0</div>
+            <div id="kpi-canteen-sub" class="kpi-sub">0 meals</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span data-i18n="kpiPfEsic">PF + ESIC Accrued</span><span class="dot" style="background:var(--blue)"></span></div>
+            <div id="kpi-pfesic-val" class="kpi-val">₹0</div>
+            <div id="kpi-pfesic-sub" class="kpi-sub">₹117 / day</div>
+          </div>
+        </div>
+
+        <!-- Quick 1-Tap Daily Logger -->
+        <div class="card">
+          <div class="card-title">
+            <span class="title-accent"><span class="accent-bar"></span><span data-i18n="loggerTitle">Quick 1-Tap Logger</span></span>
+            <span id="edit-badge" style="display:none;font-size:10px;background:rgba(249,115,22,0.2);color:#FDBA74;padding:3px 8px;border-radius:99px;" data-i18n="editing">Editing</span>
+          </div>
+
+          <div class="date-row">
+            <input type="date" id="log-date" class="input-field" style="flex:1;" />
+            <button type="button" id="btn-today" class="pill-btn" data-i18n="today">Today</button>
+            <button type="button" id="btn-yesterday" class="pill-btn" data-i18n="yesterday">Yesterday</button>
+          </div>
+
+          <label class="form-label" data-i18n="selectShift">Select Shift Status</label>
+          <div id="shift-grid" class="shift-grid"></div>
+
+          <!-- Face Scan Toggle -->
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:13px;font-weight:700;" data-i18n="faceScan">Face Scan Confirmed</div>
+              <div id="face-scan-status" style="font-size:11px;color:#34D399;font-weight:600;" data-i18n="faceYes">Yes — Gate/Machine OK</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="log-facescan" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Meal Selector -->
+          <label class="form-label" data-i18n="mealLabel">Meal Type</label>
+          <div class="meal-grid">
+            <button type="button" class="meal-btn active" data-meal="tiffin">
+              <div data-i18n="mealTiffin">Home Tiffin</div>
+              <div style="font-size:10px;opacity:0.8">₹0</div>
+            </button>
+            <button type="button" class="meal-btn" data-meal="night_free">
+              <div data-i18n="mealNight">Free Night Meal</div>
+              <div style="font-size:10px;opacity:0.8">₹0</div>
+            </button>
+            <button type="button" class="meal-btn" data-meal="canteen">
+              <div data-i18n="mealCanteen">Canteen Lunch</div>
+              <div id="meal-canteen-rate" style="font-size:10px;opacity:0.8">₹40</div>
+            </button>
+          </div>
+
+          <!-- Optional Note -->
+          <input type="text" id="log-note" maxlength="80" class="input-field" style="margin-bottom:14px;" placeholder="Optional note (e.g. Line 2, OT)" />
+
+          <!-- Save Button -->
+          <button type="button" id="btn-save-log" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-i18n="saveEntry">Save Entry</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: HISTORY ==================== -->
+      <section id="tab-history" class="tab-view">
+        <div class="sub-toggle">
+          <button type="button" id="btn-view-cal" class="active" data-i18n="calView">Calendar View</button>
+          <button type="button" id="btn-view-list" data-i18n="listView">List View</button>
+        </div>
+
+        <div id="hist-cal-box" class="card">
+          <div class="cal-weekdays">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="cal-grid" class="cal-grid"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:#059669"></span><span data-i18n="legDay">Day</span></span>
+            <span class="legend-item"><span class="dot" style="background:#2563EB"></span><span data-i18n="legNight">Night</span></span>
+            <span class="legend-item"><span class="dot" style="background:#D97706"></span><span data-i18n="legOff">Off</span></span>
+            <span class="legend-item"><span class="dot" style="background:#DC2626"></span><span data-i18n="legAbsent">Absent</span></span>
+            <span class="legend-item"><span class="dot" style="background:#0D9488"></span><span data-i18n="legHol1">Hol 1x</span></span>
+            <span class="legend-item"><span class="dot" style="background:#7C3AED"></span><span data-i18n="legHol2">Hol 2x</span></span>
+          </div>
+        </div>
+
+        <div id="hist-list-box" style="display:none;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <!-- ==================== TAB 3: AUDIT & PAY-SLIP ==================== -->
+      <section id="tab-audit" class="tab-view">
+        <!-- Monthly Salary Breakdown -->
+        <div class="card">
+          <div class="card-title">
+            <span class="title-accent"><span class="accent-bar"></span><span data-i18n="auditTitle">Monthly Salary Breakdown</span></span>
+            <span id="audit-month-badge" style="font-size:11px;color:var(--orange);font-weight:700;">Dec 2026</span>
+          </div>
+
+          <div class="audit-row"><span style="color:var(--text-muted)" data-i18n="auditUnits">Paid Equivalent Units</span><strong id="au-units">0</strong></div>
+          <div class="audit-row"><span style="color:var(--text-muted)" data-i18n="auditGross">Total Gross Earned</span><strong id="au-gross">₹0</strong></div>
+          <div class="audit-row"><span style="color:var(--text-muted)" data-i18n="auditPf">PF Deducted</span><strong id="au-pf" style="color:#60A5FA">- ₹0</strong></div>
+          <div class="audit-row"><span style="color:var(--text-muted)" data-i18n="auditEsic">ESIC Deducted</span><strong id="au-esic" style="color:#60A5FA">- ₹0</strong></div>
+          <div class="audit-row total"><span data-i18n="auditExpected">Expected In-Hand (Bank)</span><strong id="au-inhand" style="color:#34D399">₹0</strong></div>
+          <div class="audit-row"><span style="color:var(--text-muted)" data-i18n="auditCanteen">Canteen Spent (Out of Pocket)</span><strong id="au-canteen" style="color:#FBBF24">- ₹0</strong></div>
+          <div class="audit-row total"><span data-i18n="auditNet">Net Take-Home Cash</span><strong id="au-net" style="color:var(--orange)">₹0</strong></div>
+        </div>
+
+        <!-- 7th Salary Reconciliation -->
+        <div class="card">
+          <div class="card-title">
+            <span class="title-accent"><span class="accent-bar" style="background:var(--green)"></span><span data-i18n="reconTitle">7th Salary Reconciliation</span></span>
+          </div>
+          <label class="form-label" data-i18n="actualCredit">Actual Bank Credit on 7th (₹)</label>
+          <input type="number" id="input-actual-credit" inputmode="decimal" class="input-field" placeholder="e.g. 14638" />
+          <div id="recon-pill" class="status-pill"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <button type="button" id="btn-open-payslip" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span data-i18n="viewPayslip">View & Download Pay-Slip</span>
+        </button>
+
+        <button type="button" id="btn-copy-wa" class="btn-secondary btn-green">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-i18n="copyWa">Copy WhatsApp Audit Summary</span>
+        </button>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS & BACKUP ==================== -->
+      <section id="tab-settings" class="tab-view">
+        <!-- Default Rates -->
+        <div class="card">
+          <div class="card-title"><span class="title-accent"><span class="accent-bar"></span><span data-i18n="ratesTitle">Default Daily Rates (₹)</span></span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div>
+              <label class="form-label" data-i18n="rateGross">Daily Gross (₹)</label>
+              <input type="number" id="set-gross" class="input-field" />
+            </div>
+            <div>
+              <label class="form-label" data-i18n="ratePf">Daily PF (₹)</label>
+              <input type="number" id="set-pf" class="input-field" />
+            </div>
+            <div>
+              <label class="form-label" data-i18n="rateEsic">Daily ESIC (₹)</label>
+              <input type="number" id="set-esic" class="input-field" />
+            </div>
+            <div>
+              <label class="form-label" data-i18n="rateInHand">Daily In-Hand (Auto)</label>
+              <input type="number" id="set-inhand" class="input-field" readonly />
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label class="form-label" data-i18n="rateCanteen">Canteen Meal Rate (₹)</label>
+            <input type="number" id="set-canteen" class="input-field" />
+          </div>
+          <button type="button" id="btn-save-rates" class="btn-secondary" data-i18n="saveRates">Save Rates</button>
+        </div>
+
+        <!-- Personal & Vendor Info -->
+        <div class="card">
+          <div class="card-title"><span class="title-accent"><span class="accent-bar" style="background:var(--blue)"></span><span data-i18n="profileTitle">Personal & Vendor Info (Pay-Slip)</span></span></div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">
+            <div>
+              <label class="form-label" data-i18n="empName">Employee Name</label>
+              <input type="text" id="prof-emp" class="input-field" placeholder="e.g. Rahul Kumar" />
+            </div>
+            <div>
+              <label class="form-label" data-i18n="factoryName">Factory / Workplace Name</label>
+              <input type="text" id="prof-factory" class="input-field" placeholder="e.g. Dankuni Plant Unit 2" />
+            </div>
+            <div>
+              <label class="form-label" data-i18n="vendorInfo">Vendor Name & Contact</label>
+              <input type="text" id="prof-vendor" class="input-field" placeholder="e.g. ABC Manpower (9876543210)" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label class="form-label" data-i18n="uanNo">UAN Number</label>
+                <input type="text" id="prof-uan" class="input-field" placeholder="100XXXXXXXXX" />
+              </div>
+              <div>
+                <label class="form-label" data-i18n="esicNo">ESIC Number</label>
+                <input type="text" id="prof-esic" class="input-field" placeholder="31XXXXXXXX" />
+              </div>
+            </div>
+          </div>
+          <button type="button" id="btn-save-profile" class="btn-secondary" data-i18n="saveProfile">Save Profile Info</button>
+        </div>
+
+        <!-- Local Backup & Tools -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-title" style="margin-bottom:4px;"><span class="title-accent"><span class="accent-bar" style="background:var(--green)"></span><span data-i18n="backupTitle">Local Backup & Tools</span></span></div>
+          <button type="button" id="btn-export-csv" class="btn-secondary btn-green" data-i18n="exportCsv">Export CSV (Excel Ready)</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" id="btn-export-json" class="btn-secondary" data-i18n="exportJson">Export JSON</button>
+            <label class="btn-secondary" style="cursor:pointer;">
+              <span data-i18n="importJson">Import JSON</span>
+              <input type="file" id="input-import-json" accept=".json" style="display:none;" />
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:6px;border-top:1px solid var(--border-slate);">
+            <button type="button" id="btn-demo" class="btn-secondary" style="border-color:var(--orange);color:#FDBA74;" data-i18n="loadDemo">Load Demo Month</button>
+            <button type="button" id="btn-clear-month" class="btn-secondary btn-red" data-i18n="clearMonth">Clear Month</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== FIXED BOTTOM 4-TAB NAV ==================== -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="log">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span data-i18n="navLog">Log</span>
+      </button>
+      <button class="nav-btn" data-tab="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span data-i18n="navHistory">History</span>
+      </button>
+      <button class="nav-btn" data-tab="audit">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span data-i18n="navAudit">Audit</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="navSettings">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== OFFICIAL PAY-SLIP MODAL ==================== -->
+  <div id="payslip-modal" class="modal-backdrop">
+    <div class="payslip-wrapper">
+      <div class="payslip-toolbar">
+        <strong style="font-size:14px;" data-i18n="psModalTitle">Official Pay-Slip Preview</strong>
+        <button type="button" id="btn-close-payslip" class="small-btn" style="padding:6px 12px;background:var(--orange);border:none;">✕ Close</button>
+      </div>
+
+      <!-- White Paper Official Pay-Slip -->
+      <div id="payslip-paper">
+        <div class="ps-header">
+          <div>
+            <div style="font-size:15px;font-weight:800;letter-spacing:0.3px;" data-i18n="psHeaderTitle">SHIFTTRACK — MONTHLY PAY-SLIP</div>
+            <div id="ps-month-sub" style="font-size:11px;color:#CBD5E1;margin-top:2px;">Month: Dec 2026</div>
+          </div>
+          <div style="text-align:right;font-size:10px;color:#94A3B8;">
+            <div data-i18n="psGenerated">Generated</div>
+            <div id="ps-gen-date" style="color:#FFF;font-weight:700;">15 Dec 2026</div>
+          </div>
+        </div>
+
+        <div class="ps-body">
+          <!-- Employee & Vendor Info -->
+          <div>
+            <div class="ps-section-title" data-i18n="psEmpSec">Employee & Vendor Details</div>
+            <div class="ps-info-grid">
+              <div><div class="ps-info-label" data-i18n="empName">Employee Name</div><div id="ps-emp" class="ps-info-val">—</div></div>
+              <div><div class="ps-info-label" data-i18n="factoryName">Factory / Workplace</div><div id="ps-factory" class="ps-info-val">—</div></div>
+              <div><div class="ps-info-label" data-i18n="vendorInfo">Vendor Contact</div><div id="ps-vendor" class="ps-info-val">—</div></div>
+              <div><div class="ps-info-label">UAN / ESIC</div><div id="ps-ids" class="ps-info-val">—</div></div>
+            </div>
+          </div>
+
+          <!-- Attendance Summary Grid -->
+          <div>
+            <div class="ps-section-title" data-i18n="psAttSec">Attendance Summary</div>
+            <div class="ps-att-grid">
+              <div class="ps-att-box"><div id="ps-reg-days" class="ps-att-num">0</div><div class="ps-att-lbl" data-i18n="psReg1x">Regular (1x)</div></div>
+              <div class="ps-att-box"><div id="ps-dbl-days" class="ps-att-num">0</div><div class="ps-att-lbl" data-i18n="psDbl2x">Double (2x)</div></div>
+              <div class="ps-att-box"><div id="ps-tot-units" class="ps-att-num" style="color:#F97316">0</div><div class="ps-att-lbl" data-i18n="psTotUnits">Paid Units</div></div>
+              <div class="ps-att-box"><div id="ps-scans" class="ps-att-num" style="color:#059669">0</div><div class="ps-att-lbl" data-i18n="psScans">Face Scans</div></div>
+              <div class="ps-att-box"><div id="ps-day-cnt" class="ps-att-num">0</div><div class="ps-att-lbl" data-i18n="legDay">Day</div></div>
+              <div class="ps-att-box"><div id="ps-night-cnt" class="ps-att-num">0</div><div class="ps-att-lbl" data-i18n="legNight">Night</div></div>
+              <div class="ps-att-box"><div id="ps-off-cnt" class="ps-att-num">0</div><div class="ps-att-lbl" data-i18n="legOff">Week Off</div></div>
+              <div class="ps-att-box"><div id="ps-abs-cnt" class="ps-att-num">0</div><div class="ps-att-lbl" data-i18n="legAbsent">Absent</div></div>
+            </div>
+          </div>
+
+          <!-- Earnings & Deductions Table -->
+          <div>
+            <div class="ps-section-title" data-i18n="psEarnSec">Earnings & Deductions</div>
+            <table class="ps-table">
+              <tr class="ps-sub-head"><td colspan="2" data-i18n="psEarnings">Earnings</td></tr>
+              <tr><td data-i18n="psRegGross">Regular Shift Gross</td><td id="ps-reg-gross">₹0</td></tr>
+              <tr><td data-i18n="psDblGross">Double-Pay Holiday Wages</td><td id="ps-dbl-gross">₹0</td></tr>
+              <tr><td style="font-weight:800;" data-i18n="psTotGross">Total Gross Earnings</td><td id="ps-tot-gross">₹0</td></tr>
+
+              <tr class="ps-sub-head"><td colspan="2" data-i18n="psDeds">Statutory Deductions</td></tr>
+              <tr><td data-i18n="psPf">Provident Fund (PF)</td><td id="ps-pf" style="color:#DC2626">- ₹0</td></tr>
+              <tr><td data-i18n="psEsic">ESIC Contribution</td><td id="ps-esic" style="color:#DC2626">- ₹0</td></tr>
+              <tr><td style="font-weight:800;" data-i18n="psTotDed">Total Deductions</td><td id="ps-tot-ded" style="color:#DC2626">- ₹0</td></tr>
+
+              <tr class="ps-highlight-navy"><td data-i18n="psExpBank">Expected Bank Credit (In-Hand)</td><td id="ps-inhand">₹0</td></tr>
+              <tr><td id="ps-canteen-lbl">Canteen Meals (0 × ₹40)</td><td id="ps-canteen" style="color:#D97706">- ₹0</td></tr>
+              <tr class="ps-highlight-orange"><td data-i18n="psNetCash">Net Take-Home Cash</td><td id="ps-net">₹0</td></tr>
+            </table>
+          </div>
+
+          <!-- 7th Bank Credit Verification Strip -->
+          <div class="ps-verify-strip">
+            <div>
+              <div style="font-size:10px;color:#64748B;font-weight:700;" data-i18n="psBankVerify">7TH BANK CREDIT VERIFICATION</div>
+              <div id="ps-verify-nums" style="font-weight:700;margin-top:2px;">Expected: ₹0 | Actual: Not Entered</div>
+            </div>
+            <span id="ps-verify-badge" class="badge" style="background:#64748B;">Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download Buttons -->
+      <div class="ps-actions">
+        <button type="button" id="btn-dl-png" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="dlPng">Download Pay-Slip (PNG Image)</span>
+        </button>
+        <button type="button" id="btn-print-pdf" class="btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span data-i18n="printPdf">Print / Save as PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="confirm-box">
+      <h3 id="confirm-title" style="font-size:16px;font-weight:800;margin-bottom:8px;">Confirm</h3>
+      <p id="confirm-desc" style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Are you sure?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button type="button" id="confirm-cancel" class="btn-secondary">Cancel</button>
+        <button type="button" id="confirm-ok" class="btn-primary" style="padding:11px;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast">Saved!</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe Service Worker registration (only on https or localhost)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+
+      const STORAGE_KEY = 'shifttrack_offline_v2';
+
+      // ==================== TRANSLATIONS ====================
+      const I18N = {
+        en: {
+          subtitle: 'Salary & Shift Audit',
+          kpiPaid: 'Paid Days',
+          kpiInHand: 'In-Hand Earned',
+          kpiCanteen: 'Canteen Spent',
+          kpiPfEsic: 'PF + ESIC Accrued',
+          loggerTitle: 'Quick 1-Tap Logger',
+          editing: 'Editing',
+          today: 'Today',
+          yesterday: 'Yesterday',
+          selectShift: 'Select Shift Status',
+          faceScan: 'Face Scan Confirmed',
+          faceYes: 'Yes — Gate/Machine OK',
+          faceNo: 'No — Scan Missed!',
+          mealLabel: 'Meal Type',
+          mealTiffin: 'Home Tiffin',
+          mealNight: 'Free Night Meal',
+          mealCanteen: 'Canteen Lunch',
+          saveEntry: 'Save Entry',
+          calView: 'Calendar View',
+          listView: 'List View',
+          legDay: 'Day',
+          legNight: 'Night',
+          legOff: 'Off',
+          legAbsent: 'Absent',
+          legHol1: 'Hol 1x',
+          legHol2: 'Hol 2x',
+          auditTitle: 'Monthly Salary Breakdown',
+          auditUnits: 'Paid Equivalent Units',
+          auditGross: 'Total Gross Earned',
+          auditPf: 'PF Deducted',
+          auditEsic: 'ESIC Deducted',
+          auditExpected: 'Expected In-Hand (Bank)',
+          auditCanteen: 'Canteen Spent (Out of Pocket)',
+          auditNet: 'Net Take-Home Cash',
+          reconTitle: '7th Salary Reconciliation',
+          actualCredit: 'Actual Bank Credit on 7th (₹)',
+          viewPayslip: 'View & Download Pay-Slip',
+          copyWa: 'Copy WhatsApp Audit Summary',
+          ratesTitle: 'Default Daily Rates (₹)',
+          rateGross: 'Daily Gross (₹)',
+          ratePf: 'Daily PF (₹)',
+          rateEsic: 'Daily ESIC (₹)',
+          rateInHand: 'Daily In-Hand (Auto)',
+          rateCanteen: 'Canteen Meal Rate (₹)',
+          saveRates: 'Save Rates',
+          profileTitle: 'Personal & Vendor Info (Pay-Slip)',
+          empName: 'Employee Name',
+          factoryName: 'Factory / Workplace Name',
+          vendorInfo: 'Vendor Name & Contact',
+          uanNo: 'UAN Number',
+          esicNo: 'ESIC Number',
+          saveProfile: 'Save Profile Info',
+          backupTitle: 'Local Backup & Tools',
+          exportCsv: 'Export CSV (Excel Ready)',
+          exportJson: 'Export JSON',
+          importJson: 'Import JSON',
+          loadDemo: 'Load Demo Month',
+          clearMonth: 'Clear Month',
+          navLog: 'Log',
+          navHistory: 'History',
+          navAudit: 'Audit',
+          navSettings: 'Settings',
+          psModalTitle: 'Official Pay-Slip Preview',
+          psHeaderTitle: 'SHIFTTRACK — MONTHLY PAY-SLIP',
+          psGenerated: 'Generated',
+          psEmpSec: 'Employee & Vendor Details',
+          psAttSec: 'Attendance Summary',
+          psReg1x: 'Regular (1x)',
+          psDbl2x: 'Double (2x)',
+          psTotUnits: 'Paid Units',
+          psScans: 'Face Scans',
+          psEarnSec: 'Earnings & Deductions',
+          psEarnings: 'Earnings',
+          psRegGross: 'Regular Shift Gross',
+          psDblGross: 'Double-Pay Holiday Wages',
+          psTotGross: 'Total Gross Earnings',
+          psDeds: 'Statutory Deductions',
+          psPf: 'Provident Fund (PF)',
+          psEsic: 'ESIC Contribution',
+          psTotDed: 'Total Deductions',
+          psExpBank: 'Expected Bank Credit (In-Hand)',
+          psNetCash: 'Net Take-Home Cash',
+          psBankVerify: '7TH BANK CREDIT VERIFICATION',
+          dlPng: 'Download Pay-Slip (PNG Image)',
+          printPdf: 'Print / Save as PDF',
+          noEntries: 'No shifts logged for this month yet.',
+          shifts: {
+            day: ['Day Shift', '1x Paid'],
+            night: ['Night Shift', '1x Paid'],
+            off: ['Week Off', '0x (₹0)'],
+            absent: ['Absent', '0x (₹0)'],
+            holiday1: ['Govt Holiday', '1x Paid'],
+            holiday2: ['Holiday Double', '2x Double Pay']
+          }
+        },
+        hi: {
+          subtitle: 'सैलरी और शिफ्ट ऑडिट',
+          kpiPaid: 'कुल पेड दिन',
+          kpiInHand: 'इन-हैंड सैलरी',
+          kpiCanteen: 'कैंटीन खर्च',
+          kpiPfEsic: 'जमा PF + ESIC',
+          loggerTitle: 'क्विक 1-टैप लॉगर',
+          editing: 'एडिट मोड',
+          today: 'आज',
+          yesterday: 'कल',
+          selectShift: 'शिफ्ट चुनें',
+          faceScan: 'फेस स्कैन कन्फर्म',
+          faceYes: 'हाँ — गेट/मशीन स्कैन OK',
+          faceNo: 'नहीं — स्कैन छूट गया!',
+          mealLabel: 'खाने का प्रकार',
+          mealTiffin: 'घर का टिफिन',
+          mealNight: 'फ्री नाइट मील',
+          mealCanteen: 'कैंटीन लंच',
+          saveEntry: 'एंट्री सेव करें',
+          calView: 'कैलेंडर व्यू',
+          listView: 'लिस्ट व्यू',
+          legDay: 'डे',
+          legNight: 'नाइट',
+          legOff: 'ऑफ',
+          legAbsent: 'अनुपस्थित',
+          legHol1: 'छुट्टी 1x',
+          legHol2: 'डबल 2x',
+          auditTitle: 'महीने की सैलरी का हिसाब',
+          auditUnits: 'कुल पेड यूनिट्स',
+          auditGross: 'कुल ग्रॉस सैलरी',
+          auditPf: 'PF कटौती',
+          auditEsic: 'ESIC कटौती',
+          auditExpected: 'अनुमानित इन-हैंड (बैंक)',
+          auditCanteen: 'कैंटीन खर्च (जेब से)',
+          auditNet: 'नेट टेक-होम कैश',
+          reconTitle: '7 तारीख बैंक क्रेडिट मिलान',
+          actualCredit: '7 तारीख को बैंक में आए पैसे (₹)',
+          viewPayslip: 'पे-स्लिप देखें और डाउनलोड करें',
+          copyWa: 'WhatsApp ऑडिट समरी कॉपी करें',
+          ratesTitle: 'डेली रेट्स सेटिंग्स (₹)',
+          rateGross: 'डेली ग्रॉस (₹)',
+          ratePf: 'डेली PF (₹)',
+          rateEsic: 'डेली ESIC (₹)',
+          rateInHand: 'डेली इन-हैंड (ऑटो)',
+          rateCanteen: 'कैंटीन खाना रेट (₹)',
+          saveRates: 'रेट्स सेव करें',
+          profileTitle: 'व्यक्तिगत और वेंडर जानकारी (पे-स्लिप)',
+          empName: 'कर्मचारी का नाम',
+          factoryName: 'फैक्ट्री / कंपनी का नाम',
+          vendorInfo: 'वेंडर का नाम और नंबर',
+          uanNo: 'UAN नंबर',
+          esicNo: 'ESIC नंबर',
+          saveProfile: 'प्रोफ़ाइल सेव करें',
+          backupTitle: 'बैकअप और टूल्स',
+          exportCsv: 'CSV डाउनलोड (Excel)',
+          exportJson: 'JSON बैकअप',
+          importJson: 'JSON रिस्टोर',
+          loadDemo: 'डेमो महीना लोड करें',
+          clearMonth: 'यह महीना साफ करें',
+          navLog: 'लॉग',
+          navHistory: 'हिस्ट्री',
+          navAudit: 'ऑडिट',
+          navSettings: 'सेटिंग्स',
+          psModalTitle: 'ऑफिशियल पे-स्लिप प्रीव्यू',
+          psHeaderTitle: 'SHIFTTRACK — मासिक पे-स्लिप',
+          psGenerated: 'तारीख',
+          psEmpSec: 'कर्मचारी और वेंडर विवरण',
+          psAttSec: 'उपस्थिति सारांश (Attendance)',
+          psReg1x: 'रेगुलर (1x)',
+          psDbl2x: 'डबल पे (2x)',
+          psTotUnits: 'पेड यूनिट्स',
+          psScans: 'फेस स्कैन',
+          psEarnSec: 'कमाई और कटौती (Earnings & Deductions)',
+          psEarnings: 'कमाई (Earnings)',
+          psRegGross: 'रेगुलर शिफ्ट ग्रॉस',
+          psDblGross: 'डबल-पे हॉलिडे कमाई',
+          psTotGross: 'कुल ग्रॉस कमाई',
+          psDeds: 'सरकारी कटौती (Deductions)',
+          psPf: 'प्रोविडेंट फंड (PF)',
+          psEsic: 'ESIC योगदान',
+          psTotDed: 'कुल कटौती',
+          psExpBank: 'अनुमानित बैंक क्रेडिट (इन-हैंड)',
+          psNetCash: 'नेट टेक-होम कैश',
+          psBankVerify: '7 तारीख बैंक क्रेडिट मिलान',
+          dlPng: 'पे-स्लिप डाउनलोड (PNG इमेज)',
+          printPdf: 'प्रिंट / PDF सेव करें',
+          noEntries: 'इस महीने की कोई शिफ्ट अभी सेव नहीं है।',
+          shifts: {
+            day: ['डे शिफ्ट', '1x पेड'],
+            night: ['नाइट शिफ्ट', '1x पेड'],
+            off: ['वीक ऑफ', '0x (₹0)'],
+            absent: ['अनुपस्थित', '0x (₹0)'],
+            holiday1: ['सरकारी छुट्टी', '1x पेड'],
+            holiday2: ['छुट्टी डबल पे', '2x डबल पे']
+          }
+        }
+      };
+
+      const SHIFT_DEFS = [
+        { id: 'day', units: 1, color: '#059669' },
+        { id: 'night', units: 1, color: '#2563EB' },
+        { id: 'off', units: 0, color: '#D97706' },
+        { id: 'absent', units: 0, color: '#DC2626' },
+        { id: 'holiday1', units: 1, color: '#0D9488' },
+        { id: 'holiday2', units: 2, color: '#7C3AED' }
+      ];
+
+      // ==================== HELPERS ====================
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function toDateStr(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+      function todayStr() { return toDateStr(new Date()); }
+      function yesterdayStr() { const d = new Date(); d.setDate(d.getDate() - 1); return toDateStr(d); }
+      function monthKey(y, m) { return `${y}-${pad2(m + 1)}`; }
+      function monthLabel(y, m) {
+        const mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${mn[m]} ${y}`;
+      }
+      function fmtRs(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+      function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+      // ==================== STATE ====================
+      const DEFAULT_STATE = {
+        lang: 'en',
+        rates: { gross: 680, pf: 94, esic: 23, canteen: 40 },
+        profile: { employeeName: '', factory: '', vendor: '', uan: '', esicNo: '' },
+        logs: {},
+        audit: {}
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const p = JSON.parse(raw);
+          return {
+            lang: p.lang || 'en',
+            rates: { ...DEFAULT_STATE.rates, ...(p.rates || {}) },
+            profile: { ...DEFAULT_STATE.profile, ...(p.profile || {}) },
+            logs: p.logs || {},
+            audit: p.audit || {}
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      let state = loadState();
+      const now = new Date();
+      let curYear = now.getFullYear();
+      let curMonth = now.getMonth();
+      let activeTab = 'log';
+      let selectedShift = 'day';
+      let selectedMeal = 'tiffin';
+
+      // ==================== TOAST & MODAL ====================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      let confirmCb = null;
+      function askConfirm(title, desc, cb) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        confirmCb = cb;
+        document.getElementById('confirm-modal').classList.add('open');
+      }
+      document.getElementById('confirm-cancel').onclick = () => document.getElementById('confirm-modal').classList.remove('open');
+      document.getElementById('confirm-ok').onclick = () => {
+        document.getElementById('confirm-modal').classList.remove('open');
+        if (confirmCb) confirmCb();
+      };
+
+      // ==================== CALCULATIONS ====================
+      function dailyInHand() {
+        return Math.max(0, Number(state.rates.gross) - Number(state.rates.pf) - Number(state.rates.esic));
+      }
+
+      function calcMonth(y, m) {
+        const prefix = monthKey(y, m) + '-';
+        let reg1x = 0, dbl2x = 0, dayCnt = 0, nightCnt = 0, offCnt = 0, absCnt = 0, canteenCnt = 0, scanCnt = 0;
+        const entries = [];
+
+        Object.keys(state.logs).sort().forEach(dStr => {
+          if (!dStr.startsWith(prefix)) return;
+          const item = state.logs[dStr];
+          const def = SHIFT_DEFS.find(x => x.id === item.shift) || SHIFT_DEFS[0];
+          if (def.units === 1) reg1x++;
+          if (def.units === 2) dbl2x++;
+          if (item.shift === 'day') dayCnt++;
+          if (item.shift === 'night') nightCnt++;
+          if (item.shift === 'off') offCnt++;
+          if (item.shift === 'absent') absCnt++;
+          if (item.meal === 'canteen') canteenCnt++;
+          if (def.units > 0 && item.faceScan) scanCnt++;
+          entries.push({ dateStr: dStr, ...item, units: def.units, color: def.color });
+        });
+
+        const totalUnits = reg1x + (dbl2x * 2);
+        const rGross = Number(state.rates.gross);
+        const rPf = Number(state.rates.pf);
+        const rEsic = Number(state.rates.esic);
+        const rCanteen = Number(state.rates.canteen);
+        const rInHand = dailyInHand();
+
+        const regGross = reg1x * rGross;
+        const dblGross = (dbl2x * 2) * rGross;
+        const totalGross = totalUnits * rGross;
+        const pfDed = totalUnits * rPf;
+        const esicDed = totalUnits * rEsic;
+        const totalDed = pfDed + esicDed;
+        const inHand = totalUnits * rInHand;
+        const canteenSpent = canteenCnt * rCanteen;
+        const netTakeHome = Math.max(0, inHand - canteenSpent);
+
+        return {
+          reg1x, dbl2x, totalUnits, dayCnt, nightCnt, offCnt, absCnt, canteenCnt, scanCnt,
+          regGross, dblGross, totalGross, pfDed, esicDed, totalDed, inHand, canteenSpent, netTakeHome,
+          rInHand, rCanteen, entries
+        };
+      }
+
+      // ==================== RENDERING ====================
+      function applyI18n() {
+        const d = I18N[state.lang];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (d[k]) el.textContent = d[k];
+        });
+        document.getElementById('btn-lang').textContent = state.lang === 'en' ? 'हिंदी' : 'EN';
+        renderShiftButtons();
+        updateFaceScanText();
+      }
+
+      function renderShiftButtons() {
+        const grid = document.getElementById('shift-grid');
+        const d = I18N[state.lang];
+        grid.innerHTML = '';
+        SHIFT_DEFS.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shift-btn' + (selectedShift === s.id ? ' active' : '');
+          btn.setAttribute('data-shift', s.id);
+          btn.innerHTML = `<div class="shift-btn-title">${d.shifts[s.id][0]}</div><div class="shift-btn-sub">${d.shifts[s.id][1]}</div>`;
+          btn.onclick = () => {
+            selectedShift = s.id;
+            if (s.id === 'night') { selectedMeal = 'night_free'; renderMealButtons(); }
+            else if (s.id === 'off' || s.id === 'absent') { selectedMeal = 'tiffin'; renderMealButtons(); }
+            renderShiftButtons();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderMealButtons() {
+        document.querySelectorAll('.meal-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-meal') === selectedMeal);
+        });
+      }
+
+      function updateFaceScanText() {
+        const ok = document.getElementById('log-facescan').checked;
+        const el = document.getElementById('face-scan-status');
+        el.textContent = ok ? I18N[state.lang].faceYes : I18N[state.lang].faceNo;
+        el.style.color = ok ? '#34D399' : '#FBBF24';
+      }
+
+      function loadDateToLogger(dateStr) {
+        document.getElementById('log-date').value = dateStr;
+        const ex = state.logs[dateStr];
+        document.getElementById('edit-badge').style.display = ex ? 'inline-block' : 'none';
+        if (ex) {
+          selectedShift = ex.shift;
+          selectedMeal = ex.meal || 'tiffin';
+          document.getElementById('log-facescan').checked = ex.faceScan !== false;
+          document.getElementById('log-note').value = ex.note || '';
+        } else {
+          selectedShift = 'day';
+          selectedMeal = 'tiffin';
+          document.getElementById('log-facescan').checked = true;
+          document.getElementById('log-note').value = '';
+        }
+        renderShiftButtons();
+        renderMealButtons();
+        updateFaceScanText();
+      }
+
+      function renderKPIs() {
+        const s = calcMonth(curYear, curMonth);
+        document.getElementById('month-label').textContent = monthLabel(curYear, curMonth);
+        document.getElementById('kpi-paid-val').textContent = s.totalUnits;
+        document.getElementById('kpi-paid-sub').textContent = state.lang === 'hi'
+          ? `डे: ${s.dayCnt} | नाइट: ${s.nightCnt}`
+          : `Day: ${s.dayCnt} | Night: ${s.nightCnt}`;
+        document.getElementById('kpi-inhand-val').textContent = fmtRs(s.inHand);
+        document.getElementById('kpi-inhand-sub').textContent = `${fmtRs(s.rInHand)} / ${state.lang === 'hi' ? 'दिन' : 'day'}`;
+        document.getElementById('kpi-canteen-val').textContent = fmtRs(s.canteenSpent);
+        document.getElementById('kpi-canteen-sub').textContent = `${s.canteenCnt} ${state.lang === 'hi' ? 'बार' : 'meals'}`;
+        document.getElementById('kpi-pfesic-val').textContent = fmtRs(s.totalDed);
+        document.getElementById('kpi-pfesic-sub').textContent = `${fmtRs(Number(state.rates.pf) + Number(state.rates.esic))} / ${state.lang === 'hi' ? 'दिन' : 'day'}`;
+        document.getElementById('meal-canteen-rate').textContent = fmtRs(state.rates.canteen);
+      }
+
+      function renderHistory() {
+        const s = calcMonth(curYear, curMonth);
+        const d = I18N[state.lang];
+
+        // Calendar
+        const grid = document.getElementById('cal-grid');
+        grid.innerHTML = '';
+        const firstDay = new Date(curYear, curMonth, 1).getDay();
+        const daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
+        const tStr = todayStr();
+
+        for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dStr = `${curYear}-${pad2(curMonth + 1)}-${pad2(day)}`;
+          const log = state.logs[dStr];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day' + (log ? ` s-${log.shift}` : '') + (dStr === tStr ? ' today' : '');
+          const def = log ? SHIFT_DEFS.find(x => x.id === log.shift) : null;
+          const missedScan = log && def && def.units > 0 && !log.faceScan;
+          btn.innerHTML = `<span>${day}</span>${missedScan ? '<span class="no-scan-dot"></span>' : ''}`;
+          btn.onclick = () => { loadDateToLogger(dStr); switchTab('log'); };
+          grid.appendChild(btn);
+        }
+
+        // List
+        const list = document.getElementById('hist-list-box');
+        list.innerHTML = '';
+        if (!s.entries.length) {
+          list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-size:13px;padding:28px;">${d.noEntries}</div>`;
+          return;
+        }
+        [...s.entries].reverse().forEach(item => {
+          const mealTxt = item.meal === 'canteen' ? `${d.mealCanteen} (-₹${state.rates.canteen})` : (item.meal === 'night_free' ? d.mealNight : d.mealTiffin);
+          const card = document.createElement('div');
+          card.className = 'list-item';
+          card.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <strong style="font-size:13px;">${item.dateStr}</strong>
+                <span class="badge" style="background:${item.color}">${d.shifts[item.shift][0]}</span>
+                <span style="font-size:10px;font-weight:700;color:${item.faceScan ? '#34D399' : '#FBBF24'}">${item.faceScan ? '✓ Scan' : '⚠ No Scan'}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);">${mealTxt}${item.note ? ' • ' + esc(item.note) : ''}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:14px;font-weight:800;margin-bottom:6px;">${fmtRs(item.units * s.rInHand)}</div>
+              <div style="display:flex;gap:6px;">
+                <button class="small-btn btn-edit" data-d="${item.dateStr}">Edit</button>
+                <button class="small-btn btn-del" style="color:#FCA5A5" data-d="${item.dateStr}">Del</button>
+              </div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+        list.querySelectorAll('.btn-edit').forEach(b => b.onclick = () => { loadDateToLogger(b.getAttribute('data-d')); switchTab('log'); });
+        list.querySelectorAll('.btn-del').forEach(b => b.onclick = () => {
+          const ds = b.getAttribute('data-d');
+          askConfirm('Delete Entry?', `Remove log for ${ds}?`, () => {
+            delete state.logs[ds];
+            saveState();
+            refreshAll();
+            showToast('Deleted ' + ds);
+          });
+        });
+      }
+
+      function renderAudit() {
+        const s = calcMonth(curYear, curMonth);
+        const mk = monthKey(curYear, curMonth);
+        const actVal = (state.audit[mk] && state.audit[mk].actualCredit !== undefined) ? state.audit[mk].actualCredit : '';
+
+        document.getElementById('audit-month-badge').textContent = monthLabel(curYear, curMonth);
+        document.getElementById('au-units').textContent = `${s.totalUnits} (${s.reg1x}×1x, ${s.dbl2x}×2x)`;
+        document.getElementById('au-gross').textContent = fmtRs(s.totalGross);
+        document.getElementById('au-pf').textContent = `- ${fmtRs(s.pfDed)}`;
+        document.getElementById('au-esic').textContent = `- ${fmtRs(s.esicDed)}`;
+        document.getElementById('au-inhand').textContent = fmtRs(s.inHand);
+        document.getElementById('au-canteen').textContent = `- ${fmtRs(s.canteenSpent)}`;
+        document.getElementById('au-net').textContent = fmtRs(s.netTakeHome);
+
+        const inp = document.getElementById('input-actual-credit');
+        if (document.activeElement !== inp) inp.value = actVal;
+
+        const pill = document.getElementById('recon-pill');
+        pill.className = 'status-pill';
+        if (actVal !== '' && !isNaN(Number(actVal))) {
+          const diff = Number(actVal) - s.inHand;
+          if (Math.abs(diff) < 1) {
+            pill.classList.add('ok');
+            pill.textContent = state.lang === 'hi' ? '✓ Matched OK — सैलरी बिल्कुल सही है!' : '✓ Matched OK — Salary Verified';
+          } else if (diff < 0) {
+            pill.classList.add('short');
+            pill.textContent = state.lang === 'hi'
+              ? `⚠ Short Paid by ${fmtRs(Math.abs(diff))} (कम पैसे आए)`
+              : `⚠ Short Paid by ${fmtRs(Math.abs(diff))}`;
+          } else {
+            pill.classList.add('extra');
+            pill.textContent = state.lang === 'hi'
+              ? `+ Extra ${fmtRs(diff)} (ज्यादा पैसे आए)`
+              : `+ Extra ${fmtRs(diff)}`;
+          }
+        }
+      }
+
+      function renderSettings() {
+        document.getElementById('set-gross').value = state.rates.gross;
+        document.getElementById('set-pf').value = state.rates.pf;
+        document.getElementById('set-esic').value = state.rates.esic;
+        document.getElementById('set-inhand').value = dailyInHand();
+        document.getElementById('set-canteen').value = state.rates.canteen;
+
+        document.getElementById('prof-emp').value = state.profile.employeeName || '';
+        document.getElementById('prof-factory').value = state.profile.factory || '';
+        document.getElementById('prof-vendor').value = state.profile.vendor || '';
+        document.getElementById('prof-uan').value = state.profile.uan || '';
+        document.getElementById('prof-esic').value = state.profile.esicNo || '';
+      }
+
+      // ==================== PAY-SLIP MODAL & CANVAS PNG ====================
+      function openPaySlip() {
+        const s = calcMonth(curYear, curMonth);
+        const mk = monthKey(curYear, curMonth);
+        const actVal = (state.audit[mk] && state.audit[mk].actualCredit !== undefined) ? state.audit[mk].actualCredit : '';
+        const mLbl = monthLabel(curYear, curMonth);
+
+        document.getElementById('ps-month-sub').textContent = `Month: ${mLbl}`;
+        document.getElementById('ps-gen-date').textContent = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        document.getElementById('ps-emp').textContent = state.profile.employeeName || '—';
+        document.getElementById('ps-factory').textContent = state.profile.factory || '—';
+        document.getElementById('ps-vendor').textContent = state.profile.vendor || '—';
+        document.getElementById('ps-ids').textContent = `${state.profile.uan || '—'} / ${state.profile.esicNo || '—'}`;
+
+        document.getElementById('ps-reg-days').textContent = s.reg1x;
+        document.getElementById('ps-dbl-days').textContent = s.dbl2x;
+        document.getElementById('ps-tot-units').textContent = s.totalUnits;
+        document.getElementById('ps-scans').textContent = s.scanCnt;
+        document.getElementById('ps-day-cnt').textContent = s.dayCnt;
+        document.getElementById('ps-night-cnt').textContent = s.nightCnt;
+        document.getElementById('ps-off-cnt').textContent = s.offCnt;
+        document.getElementById('ps-abs-cnt').textContent = s.absCnt;
+
+        document.getElementById('ps-reg-gross').textContent = fmtRs(s.regGross);
+        document.getElementById('ps-dbl-gross').textContent = fmtRs(s.dblGross);
+        document.getElementById('ps-tot-gross').textContent = fmtRs(s.totalGross);
+        document.getElementById('ps-pf').textContent = `- ${fmtRs(s.pfDed)}`;
+        document.getElementById('ps-esic').textContent = `- ${fmtRs(s.esicDed)}`;
+        document.getElementById('ps-tot-ded').textContent = `- ${fmtRs(s.totalDed)}`;
+        document.getElementById('ps-inhand').textContent = fmtRs(s.inHand);
+        document.getElementById('ps-canteen-lbl').textContent = `Canteen Meals (${s.canteenCnt} × ₹${s.rCanteen})`;
+        document.getElementById('ps-canteen').textContent = `- ${fmtRs(s.canteenSpent)}`;
+        document.getElementById('ps-net').textContent = fmtRs(s.netTakeHome);
+
+        const badge = document.getElementById('ps-verify-badge');
+        const vNums = document.getElementById('ps-verify-nums');
+        if (actVal !== '' && !isNaN(Number(actVal))) {
+          const diff = Number(actVal) - s.inHand;
+          vNums.textContent = `Expected: ${fmtRs(s.inHand)} | Actual: ${fmtRs(actVal)}`;
+          if (Math.abs(diff) < 1) { badge.textContent = 'Matched OK'; badge.style.background = '#059669'; }
+          else if (diff < 0) { badge.textContent = `Short ${fmtRs(Math.abs(diff))}`; badge.style.background = '#DC2626'; }
+          else { badge.textContent = `Extra +${fmtRs(diff)}`; badge.style.background = '#2563EB'; }
+        } else {
+          vNums.textContent = `Expected: ${fmtRs(s.inHand)} | Actual: Not Entered`;
+          badge.textContent = 'Pending';
+          badge.style.background = '#64748B';
+        }
+
+        document.getElementById('payslip-modal').classList.add('open');
+      }
+
+      function downloadPaySlipPNG() {
+        const s = calcMonth(curYear, curMonth);
+        const mk = monthKey(curYear, curMonth);
+        const mLbl = monthLabel(curYear, curMonth);
+        const actVal = (state.audit[mk] && state.audit[mk].actualCredit !== undefined) ? state.audit[mk].actualCredit : '';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 900;
+        canvas.height = 1280;
+        const ctx = canvas.getContext('2d');
+
+        // Crisp White Paper Background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 900, 1280);
+
+        // Navy Header
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(0, 0, 900, 140);
+        ctx.fillStyle = '#F97316';
+        ctx.fillRect(0, 140, 900, 8);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 32px system-ui, sans-serif';
+        ctx.fillText('SHIFTTRACK — MONTHLY PAY-SLIP', 44, 68);
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '600 20px system-ui, sans-serif';
+        ctx.fillText(`Pay Period: ${mLbl}`, 44, 108);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '600 16px system-ui, sans-serif';
+        ctx.fillText('Generated On', 856, 62);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 20px system-ui, sans-serif';
+        ctx.fillText(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), 856, 92);
+        ctx.textAlign = 'left';
+
+        // Helper for section headers
+        function drawSec(title, y) {
+          ctx.fillStyle = '#64748B';
+          ctx.font = 'bold 16px system-ui, sans-serif';
+          ctx.fillText(title.toUpperCase(), 44, y);
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(44, y + 10); ctx.lineTo(856, y + 10); ctx.stroke();
+        }
+
+        // 1. Employee & Vendor Info
+        drawSec('Employee & Vendor Details', 195);
+        const info = [
+          ['Employee Name', state.profile.employeeName || '—', 'Factory / Workplace', state.profile.factory || '—'],
+          ['Vendor Contact', state.profile.vendor || '—', 'UAN / ESIC No.', `${state.profile.uan || '—'} / ${state.profile.esicNo || '—'}`]
+        ];
+        let y = 235;
+        info.forEach(row => {
+          ctx.fillStyle = '#64748B'; ctx.font = '600 15px system-ui, sans-serif';
+          ctx.fillText(row[0], 44, y); ctx.fillText(row[2], 470, y);
+          ctx.fillStyle = '#0F172A'; ctx.font = 'bold 20px system-ui, sans-serif';
+          ctx.fillText(row[1], 44, y + 26); ctx.fillText(row[3], 470, y + 26);
+          y += 66;
+        });
+
+        // 2. Attendance Summary Grid
+        drawSec('Attendance Summary', 390);
+        const attBoxes = [
+          ['Regular (1x)', s.reg1x, '#0F172A'], ['Double (2x)', s.dbl2x, '#0F172A'],
+          ['Paid Units', s.totalUnits, '#F97316'], ['Face Scans', s.scanCnt, '#059669'],
+          ['Day Shifts', s.dayCnt, '#0F172A'], ['Night Shifts', s.nightCnt, '#0F172A'],
+          ['Week Offs', s.offCnt, '#0F172A'], ['Absents', s.absCnt, '#DC2626']
+        ];
+        attBoxes.forEach((b, idx) => {
+          const col = idx % 4, r = Math.floor(idx / 4);
+          const bx = 44 + col * 206, by = 418 + r * 86;
+          ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 2;
+          ctx.fillRect(bx, by, 192, 72); ctx.strokeRect(bx, by, 192, 72);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = b[2]; ctx.font = 'bold 26px system-ui, sans-serif';
+          ctx.fillText(String(b[1]), bx + 96, by + 36);
+          ctx.fillStyle = '#64748B'; ctx.font = '600 14px system-ui, sans-serif';
+          ctx.fillText(b[0], bx + 96, by + 58);
+        });
+        ctx.textAlign = 'left';
+
+        // 3. Earnings & Deductions Table
+        drawSec('Earnings & Deductions', 625);
+        y = 655;
+        function drawRow(lbl, val, opts = {}) {
+          if (opts.bg) { ctx.fillStyle = opts.bg; ctx.fillRect(44, y, 812, opts.h || 46); }
+          const ty = y + (opts.h ? opts.h * 0.64 : 30);
+          ctx.fillStyle = opts.color || '#0F172A';
+          ctx.font = (opts.bold ? 'bold ' : '600 ') + (opts.size || 19) + 'px system-ui, sans-serif';
+          ctx.fillText(lbl, 60, ty);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = opts.valColor || opts.color || '#0F172A';
+          ctx.fillText(val, 840, ty);
+          ctx.textAlign = 'left';
+          if (!opts.bg) {
+            ctx.strokeStyle = '#F1F5F9'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(44, y + 44); ctx.lineTo(856, y + 44); ctx.stroke();
+          }
+          y += (opts.h || 46);
+        }
+
+        drawRow('EARNINGS', '', { bg: '#F8FAFC', color: '#475569', bold: true, size: 15, h: 36 });
+        drawRow('Regular Shift Gross', fmtRs(s.regGross));
+        drawRow('Double-Pay Holiday Wages', fmtRs(s.dblGross));
+        drawRow('Total Gross Earnings', fmtRs(s.totalGross), { bold: true });
+
+        drawRow('STATUTORY DEDUCTIONS', '', { bg: '#F8FAFC', color: '#475569', bold: true, size: 15, h: 36 });
+        drawRow('Provident Fund (PF)', `- ${fmtRs(s.pfDed)}`, { valColor: '#DC2626' });
+        drawRow('ESIC Contribution', `- ${fmtRs(s.esicDed)}`, { valColor: '#DC2626' });
+        drawRow('Total Deductions', `- ${fmtRs(s.totalDed)}`, { bold: true, valColor: '#DC2626' });
+
+        y += 8;
+        drawRow('Expected Bank Credit (In-Hand)', fmtRs(s.inHand), { bg: '#0F172A', color: '#FFFFFF', bold: true, size: 22, h: 56 });
+        drawRow(`Canteen Meals (${s.canteenCnt} × ₹${s.rCanteen})`, `- ${fmtRs(s.canteenSpent)}`, { valColor: '#D97706' });
+        drawRow('Net Take-Home Cash', fmtRs(s.netTakeHome), { bg: '#FFF7ED', color: '#C2410C', bold: true, size: 22, h: 56 });
+
+        // 4. 7th Bank Credit Verification Strip
+        y += 22;
+        ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+        ctx.fillRect(44, y, 812, 82); ctx.strokeRect(44, y, 812, 82);
+        ctx.fillStyle = '#64748B'; ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.fillText('7TH BANK CREDIT VERIFICATION', 64, y + 28);
+
+        let vStatus = 'Pending', vCol = '#64748B', vText = `Expected: ${fmtRs(s.inHand)}  |  Actual: Not Entered`;
+        if (actVal !== '' && !isNaN(Number(actVal))) {
+          const diff = Number(actVal) - s.inHand;
+          vText = `Expected: ${fmtRs(s.inHand)}  |  Actual: ${fmtRs(actVal)}`;
+          if (Math.abs(diff) < 1) { vStatus = 'MATCHED OK'; vCol = '#059669'; }
+          else if (diff < 0) { vStatus = `SHORT ${fmtRs(Math.abs(diff))}`; vCol = '#DC2626'; }
+          else { vStatus = `EXTRA +${fmtRs(diff)}`; vCol = '#2563EB'; }
+        }
+        ctx.fillStyle = '#0F172A'; ctx.font = 'bold 19px system-ui, sans-serif';
+        ctx.fillText(vText, 64, y + 58);
+
+        ctx.fillStyle = vCol;
+        ctx.fillRect(670, y + 20, 166, 42);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 16px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(vStatus, 753, y + 47);
+
+        // Footer
+        ctx.fillStyle = '#94A3B8'; ctx.font = '500 14px system-ui, sans-serif';
+        ctx.fillText('Generated offline by ShiftTrack Personal Attendance & Salary Audit App', 450, 1252);
+
+        const a = document.createElement('a');
+        a.download = `ShiftTrack_PaySlip_${mk}.png`;
+        a.href = canvas.toDataURL('image/png');
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`Downloaded ShiftTrack_PaySlip_${mk}.png`);
+      }
+
+      // ==================== NAVIGATION & REFRESH ====================
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'tab-' + tab));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+        refreshAll();
+      }
+
+      function refreshAll() {
+        renderKPIs();
+        if (activeTab === 'history') renderHistory();
+        if (activeTab === 'audit') renderAudit();
+        if (activeTab === 'settings') renderSettings();
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.getAttribute('data-tab')));
+
+      document.getElementById('btn-prev-month').onclick = () => {
+        curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; }
+        refreshAll();
+      };
+      document.getElementById('btn-next-month').onclick = () => {
+        curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; }
+        refreshAll();
+      };
+      document.getElementById('btn-lang').onclick = () => {
+        state.lang = state.lang === 'en' ? 'hi' : 'en';
+        saveState();
+        applyI18n();
+        refreshAll();
+      };
+
+      // Logger
+      document.getElementById('log-date').onchange = e => { if (e.target.value) loadDateToLogger(e.target.value); };
+      document.getElementById('btn-today').onclick = () => loadDateToLogger(todayStr());
+      document.getElementById('btn-yesterday').onclick = () => loadDateToLogger(yesterdayStr());
+      document.getElementById('log-facescan').onchange = updateFaceScanText;
+      document.querySelectorAll('.meal-btn').forEach(b => b.onclick = () => { selectedMeal = b.getAttribute('data-meal'); renderMealButtons(); });
+
+      document.getElementById('btn-save-log').onclick = () => {
+        const dStr = document.getElementById('log-date').value;
+        if (!dStr) { showToast('Select a date'); return; }
+        state.logs[dStr] = {
+          shift: selectedShift,
+          faceScan: document.getElementById('log-facescan').checked,
+          meal: selectedMeal,
+          note: document.getElementById('log-note').value.trim()
+        };
+        saveState();
+        const parts = dStr.split('-');
+        curYear = Number(parts[0]); curMonth = Number(parts[1]) - 1;
+        document.getElementById('edit-badge').style.display = 'inline-block';
+        refreshAll();
+        showToast('Saved ' + dStr);
+      };
+
+      // History Toggle
+      document.getElementById('btn-view-cal').onclick = () => {
+        document.getElementById('btn-view-cal').classList.add('active');
+        document.getElementById('btn-view-list').classList.remove('active');
+        document.getElementById('hist-cal-box').style.display = 'block';
+        document.getElementById('hist-list-box').style.display = 'none';
+      };
+      document.getElementById('btn-view-list').onclick = () => {
+        document.getElementById('btn-view-list').classList.add('active');
+        document.getElementById('btn-view-cal').classList.remove('active');
+        document.getElementById('hist-cal-box').style.display = 'none';
+        document.getElementById('hist-list-box').style.display = 'flex';
+      };
+
+      // Audit & Pay-Slip
+      document.getElementById('input-actual-credit').oninput = e => {
+        const mk = monthKey(curYear, curMonth);
+        if (!state.audit[mk]) state.audit[mk] = {};
+        state.audit[mk].actualCredit = e.target.value;
+        saveState();
+        renderAudit();
+      };
+
+      document.getElementById('btn-open-payslip').onclick = openPaySlip;
+      document.getElementById('btn-close-payslip').onclick = () => document.getElementById('payslip-modal').classList.remove('open');
+      document.getElementById('btn-dl-png').onclick = downloadPaySlipPNG;
+      document.getElementById('btn-print-pdf').onclick = () => window.print();
+
+      document.getElementById('btn-copy-wa').onclick = () => {
+        const s = calcMonth(curYear, curMonth);
+        const mk = monthKey(curYear, curMonth);
+        const actVal = (state.audit[mk] && state.audit[mk].actualCredit !== undefined) ? state.audit[mk].actualCredit : '';
+        const text = [
+          `*ShiftTrack Audit — ${monthLabel(curYear, curMonth)}*`,
+          state.profile.employeeName ? `Name: ${state.profile.employeeName}` : null,
+          state.profile.factory ? `Factory: ${state.profile.factory}` : null,
+          `Paid Units: ${s.totalUnits} (Day: ${s.dayCnt}, Night: ${s.nightCnt})`,
+          `Gross: ${fmtRs(s.totalGross)} | PF+ESIC: ${fmtRs(s.totalDed)}`,
+          `Expected Bank Credit: ${fmtRs(s.inHand)}`,
+          `Canteen Spent: ${fmtRs(s.canteenSpent)} (${s.canteenCnt} meals)`,
+          `Net Take-Home: ${fmtRs(s.netTakeHome)}`,
+          actVal !== '' ? `Actual 7th Credit: ${fmtRs(actVal)}` : null
+        ].filter(Boolean).join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('WhatsApp Summary Copied!'); } catch (e) { showToast('Copy failed'); }
+        document.body.removeChild(ta);
+      };
+
+      // Settings
+      ['set-gross', 'set-pf', 'set-esic'].forEach(id => {
+        document.getElementById(id).oninput = () => {
+          const g = Number(document.getElementById('set-gross').value) || 0;
+          const p = Number(document.getElementById('set-pf').value) || 0;
+          const e = Number(document.getElementById('set-esic').value) || 0;
+          document.getElementById('set-inhand').value = Math.max(0, g - p - e);
+        };
+      });
+
+      document.getElementById('btn-save-rates').onclick = () => {
+        state.rates = {
+          gross: Math.max(0, Number(document.getElementById('set-gross').value) || 0),
+          pf: Math.max(0, Number(document.getElementById('set-pf').value) || 0),
+          esic: Math.max(0, Number(document.getElementById('set-esic').value) || 0),
+          canteen: Math.max(0, Number(document.getElementById('set-canteen').value) || 0)
+        };
+        saveState(); refreshAll(); showToast('Rates Saved!');
+      };
+
+      document.getElementById('btn-save-profile').onclick = () => {
+        state.profile = {
+          employeeName: document.getElementById('prof-emp').value.trim(),
+          factory: document.getElementById('prof-factory').value.trim(),
+          vendor: document.getElementById('prof-vendor').value.trim(),
+          uan: document.getElementById('prof-uan').value.trim(),
+          esicNo: document.getElementById('prof-esic').value.trim()
+        };
+        saveState(); showToast('Profile Saved!');
+      };
+
+      function downloadFile(content, name, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btn-export-csv').onclick = () => {
+        const s = calcMonth(curYear, curMonth);
+        const rows = [['Date', 'Shift', 'Paid Units', 'Face Scan', 'Meal', 'Canteen Cost', 'In-Hand', 'Note']];
+        s.entries.forEach(e => {
+          rows.push([e.dateStr, e.shift, e.units, e.faceScan ? 'Yes' : 'No', e.meal, e.meal === 'canteen' ? state.rates.canteen : 0, e.units * s.rInHand, `"${(e.note || '').replace(/"/g, '""')}"`]);
+        });
+        rows.push([]);
+        rows.push(['SUMMARY', 'Paid Units', s.totalUnits, 'Gross', s.totalGross, 'PF+ESIC', s.totalDed, 'In-Hand', s.inHand]);
+        downloadFile(rows.map(r => r.join(',')).join('\n'), `ShiftTrack_${monthKey(curYear, curMonth)}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV Downloaded!');
+      };
+
+      document.getElementById('btn-export-json').onclick = () => {
+        downloadFile(JSON.stringify(state, null, 2), `ShiftTrack_Backup_${todayStr()}.json`, 'application/json');
+        showToast('JSON Backup Saved!');
+      };
+
+      document.getElementById('input-import-json').onchange = e => {
+        const file = e.target.files[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const p = JSON.parse(ev.target.result);
+            if (!p || !p.logs) throw new Error();
+            state = { ...DEFAULT_STATE, ...p, rates: { ...DEFAULT_STATE.rates, ...(p.rates || {}) }, profile: { ...DEFAULT_STATE.profile, ...(p.profile || {}) } };
+            saveState(); applyI18n(); refreshAll(); showToast('Backup Restored!');
+          } catch (err) { showToast('Invalid JSON file'); }
+          e.target.value = '';
+        };
+        r.readAsText(file);
+      };
+
+      document.getElementById('btn-demo').onclick = () => {
+        askConfirm('Load Demo Month?', `Populate ~15 realistic shifts for ${monthLabel(curYear, curMonth)}?`, () => {
+          const maxD = Math.min(18, new Date(curYear, curMonth + 1, 0).getDate());
+          for (let d = 1; d <= maxD; d++) {
+            const ds = `${curYear}-${pad2(curMonth + 1)}-${pad2(d)}`;
+            const dow = new Date(curYear, curMonth, d).getDay();
+            if (dow === 0) state.logs[ds] = { shift: 'off', faceScan: true, meal: 'tiffin', note: 'Sunday Off' };
+            else if (d === 9) state.logs[ds] = { shift: 'holiday2', faceScan: true, meal: 'canteen', note: 'Festival Double Pay' };
+            else if (d === 12) state.logs[ds] = { shift: 'absent', faceScan: false, meal: 'tiffin', note: 'Personal leave' };
+            else if (d > 12) state.logs[ds] = { shift: 'night', faceScan: d !== 15, meal: 'night_free', note: d === 15 ? 'Forgot gate scan' : '' };
+            else state.logs[ds] = { shift: 'day', faceScan: true, meal: d % 2 === 0 ? 'canteen' : 'tiffin', note: '' };
+          }
+          saveState(); refreshAll(); showToast('Demo Month Loaded!');
+        });
+      };
+
+      document.getElementById('btn-clear-month').onclick = () => {
+        const mk = monthKey(curYear, curMonth);
+        askConfirm('Clear Current Month?', `Delete all shift entries for ${monthLabel(curYear, curMonth)}?`, () => {
+          Object.keys(state.logs).forEach(k => { if (k.startsWith(mk + '-')) delete state.logs[k]; });
+          delete state.audit[mk];
+          saveState(); loadDateToLogger(todayStr()); refreshAll(); showToast('Month Cleared');
+        });
+      };
+
+      // ==================== INIT ====================
+      applyI18n();
+      loadDateToLogger(todayStr());
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
