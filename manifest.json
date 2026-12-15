@@ -1,0 +1,26 @@
+{
+  "name": "ShiftTrack - Attendance & Salary",
+  "short_name": "ShiftTrack",
+  "id": "/ShiftTrack/",
+  "start_url": "/ShiftTrack/",
+  "scope": "/ShiftTrack/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "description": "Offline daily shift attendance tracker and salary audit app.",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
